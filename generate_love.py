@@ -452,7 +452,10 @@ def push_deploy_repo(repo_name: str) -> None:
         run_cmd(["git", "remote", "add", "origin", remote_url], cwd=PROJECT_ROOT)
 
     if repo_exists(username, repo_name):
-        run_cmd(["git", "push", "-u", "origin", "main"], cwd=PROJECT_ROOT)
+        result = run_cmd(["git", "push", "-u", "origin", "main"], cwd=PROJECT_ROOT, check=False)
+        if result.returncode != 0:
+            print("远程历史不一致，正在同步完整项目...", flush=True)
+            run_cmd(["git", "push", "-u", "origin", "main", "--force"], cwd=PROJECT_ROOT)
     else:
         run_cmd(
             ["gh", "repo", "create", repo_name, "--public", "--source", str(PROJECT_ROOT), "--remote", "origin", "--push"],
